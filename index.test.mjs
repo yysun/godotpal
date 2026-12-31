@@ -5,8 +5,15 @@ import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { platformKey } from './engine.mjs'
+import { macArchCommand, platformKey } from './engine.mjs'
 import { prepare, resolveEngine } from './index.mjs'
+
+test('lipo receives the executable before the architecture list', () => {
+  const binary = '/Applications/My Apps/Godot.app/Contents/MacOS/Godot'
+  for (const arch of ['arm64', 'x86_64']) {
+    assert.deepEqual(macArchCommand(binary, arch), ['/usr/bin/lipo', binary, '-verify_arch', arch])
+  }
+})
 
 test('isolates platform assets and rejects unsupported combinations', () => {
   assert.equal(platformKey('win32','x64'), 'windows-x64')

@@ -85,6 +85,11 @@ async function lock(dir) {
   return () => server.close()
 }
 
+// lipo treats every argument after -verify_arch as an architecture.
+export function macArchCommand(binary, arch) {
+  return ['/usr/bin/lipo', binary, '-verify_arch', arch]
+}
+
 export async function resolveEngine(requested = version) {
   if (requested !== version) throw new Error('Supported Godot release: ' + version)
   const base = root()
@@ -94,7 +99,7 @@ export async function resolveEngine(requested = version) {
   const dest = join(dir, name)
   const legacy = win ? join(base, 'PeekPal', name) : join(base, 'PeekPal', '4.8-' + arch, name)
   const valid = win ? path => existsSync(path) && matches(path, 'sha256', official.exe)
-    : path => signed(path) && passes('/usr/bin/lipo', '-verify_arch', arch, join(path, 'Contents/MacOS/Godot'))
+    : path => signed(path) && passes(...macArchCommand(join(path, 'Contents/MacOS/Godot'), arch))
   const program = path => win ? path : join(path, 'Contents/MacOS/Godot')
   if (!win) {
     const installed = ['/Applications/Godot.app', join(homedir(), 'Applications/Godot.app')].find(valid)
