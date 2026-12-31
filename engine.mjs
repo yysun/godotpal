@@ -101,10 +101,6 @@ export async function resolveEngine(requested = version) {
   const valid = win ? path => existsSync(path) && matches(path, 'sha256', official.exe)
     : path => signed(path) && passes(...macArchCommand(join(path, 'Contents/MacOS/Godot'), arch))
   const program = path => win ? path : join(path, 'Contents/MacOS/Godot')
-  if (!win) {
-    const installed = ['/Applications/Godot.app', join(homedir(), 'Applications/Godot.app')].find(valid)
-    if (installed) return program(installed)
-  }
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   const deadline = Date.now() + 930000
   let releaseLock

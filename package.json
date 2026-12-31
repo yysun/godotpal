@@ -1,6 +1,6 @@
 {
   "name": "godotpal",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Launch Godot projects from source using a verified shared engine cache",
   "license": "MIT",

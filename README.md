@@ -1,12 +1,12 @@
 # GodotPal
 
-Launch a trusted Godot project from source with Node.js. GodotPal finds or downloads a verified Godot 4.8 stable editor, imports a private copy of your project and starts the application.
+Launch a trusted Godot project from source with Node.js. GodotPal manages a shared, verified Godot 4.8 stable runtime, imports a private copy of your project and starts the application.
 
 Use it inside a Node launcher that you distribute directly from GitHub. No npm publication, exported game binary or HTTP server is required.
 
 ## Quick start
 
-Use Node.js 22 or later and Git. The initial targets are Windows x64 and macOS on Intel and Apple Silicon. Windows x64 has been exercised with a headless sample. macOS support is unverified.
+Use Node.js 22 or later and Git. The initial targets are Windows x64 and macOS on Intel and Apple Silicon. Windows x64 and Apple Silicon have been tested with a headless sample.
 
 ```sh
 npm install github:yysun/godotpal
@@ -42,7 +42,7 @@ Preparation reads the source tree into memory and runs the import synchronously 
 
 GodotPal uses the current user's local application data directory on Windows and `~/Library/Caches` on macOS.
 
-- `Pal/runtimes/godot/<release>/<platform>/` holds a shared engine. Cooperating launchers coordinate installation per engine. A compatible installed Godot.app takes precedence on macOS.
+- `Pal/runtimes/godot/<release>/<platform>/` holds a shared engine. Cooperating launchers coordinate installation per engine. On macOS, GodotPal leaves both `/Applications/Godot.app` and `~/Applications/Godot.app` alone. The first launch may download Godot even if you already have the editor installed.
 - `GodotPal/imports/` separates copies by absolute source location, engine version, platform and source content. A changed file gets a fresh import. Old copies remain until manually cleared.
 
 GodotPal can copy a compatible legacy PeekPal engine without modifying the original. Older PeekPal launchers still use their own cache. Neither GitPal nor PeekPal needs to be installed.

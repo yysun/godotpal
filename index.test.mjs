@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { macArchCommand, platformKey } from './engine.mjs'
+import { macArchCommand, platformKey, root, version } from './engine.mjs'
 import { prepare, resolveEngine } from './index.mjs'
 
 test('lipo receives the executable before the architecture list', () => {
@@ -33,6 +33,9 @@ test('imports once, runs headless and isolates changed source', { skip: !process
   const script = join(project, 'main.gd')
   writeFileSync(script, 'extends Node\nfunc _ready():\n    print(OS.get_cmdline_user_args()[0])\n    get_tree().quit()\n')
   const first = await prepare({ project })
+  const executable = process.platform === 'darwin'
+    ? 'Godot.app/Contents/MacOS/Godot' : 'Godot_v4.8-stable_win64.exe'
+  assert.equal(first.engine, join(root(), 'Pal', 'runtimes', 'godot', version, platformKey(), executable))
   assert.deepEqual(await prepare({ project }), first)
   assert.equal(existsSync(join(project, '.godot')), false)
   const result = spawnSync(first.engine, ['--headless', '--path', first.path, '--', 'hello world'], { encoding: 'utf8', timeout: 20000 })
