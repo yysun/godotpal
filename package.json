@@ -1,12 +1,19 @@
 {
   "name": "godotpal",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Launch Godot projects from source using a verified shared engine cache",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": "./index.mjs",
-  "files": ["index.mjs", "engine.mjs"],
-  "scripts": { "test": "node --test" }
+  "files": [
+    "index.mjs",
+    "engine.mjs"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
 }
