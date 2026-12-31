@@ -56,3 +56,11 @@ Run `node --test` for offline checks. Set `GODOTPAL_INTEGRATION=1` to also impor
 ## License
 
 [MIT](LICENSE) © 2026 Yiyi Sun. Godot is downloaded separately under the [Godot license and notices](https://godotengine.org/license/).
+
+## Startup progress
+
+Pass an optional synchronous `onProgress(phase)` callback to `prepare` or `launch`, or use
+`resolveEngine(undefined, onProgress)`. A warm launch reports `checking`. Other phases
+are `waiting` for another installer, `downloading`, `verifying` the archive and
+`importing` a new project snapshot. Only work that runs emits a phase. Setup can block
+the Node event loop, so keep the callback short and animate in a separate process.

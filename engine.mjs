@@ -23,7 +23,8 @@ const passes = (...command) => run(...command).status === 0
 const system = name => win ? join(process.env.SystemRoot, 'System32', name + '.exe') : '/usr/bin/' + name
 export const matches = (file, algorithm, hash) => createHash(algorithm).update(readFileSync(file)).digest('hex') === hash
 
-export function download(url, hash, file) {
+export function download(url, hash, file, onProgress) {
+  onProgress?.('downloading')
   // Not --retry: with it, the curl of macOS 26 reports success after a failure.
   for (let left = 2; ; left--) {
     const { status, stderr, error } = run(system('curl'), '--fail', '--silent', '--show-error', '--location', '--proto', '=https',
@@ -31,6 +32,7 @@ export function download(url, hash, file) {
     if (status === 0 && existsSync(file)) break
     if (!left) throw new Error('Could not download Godot 4.8. Check connectivity and retry. ' + (stderr || error?.message || '').trim())
   }
+  onProgress?.('verifying')
   if (!matches(file, 'sha512', hash)) throw new Error('The Godot download failed verification. Retry.')
 }
 
@@ -90,7 +92,7 @@ export function macArchCommand(binary, arch) {
   return ['/usr/bin/lipo', binary, '-verify_arch', arch]
 }
 
-export async function resolveEngine(requested = version) {
+export async function resolveEngine(requested = version, onProgress) {
   if (requested !== version) throw new Error('Supported Godot release: ' + version)
   const base = root()
   const arch = process.arch === 'x64' ? 'x86_64' : process.arch
@@ -103,11 +105,14 @@ export async function resolveEngine(requested = version) {
   const program = path => win ? path : join(path, 'Contents/MacOS/Godot')
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   const deadline = Date.now() + 930000
-  let releaseLock
+  onProgress?.('checking')
+  let releaseLock, waiting = false
   while (!releaseLock) {
     if (valid(dest)) return program(dest)
     try { releaseLock = await lock(dir) } catch (error) {
       if (!['EADDRINUSE', 'EAGAIN'].includes(error.code) || Date.now() >= deadline) throw error
+      if (!waiting) onProgress?.('waiting')
+      waiting = true
       await wait(300)
     }
   }
@@ -120,7 +125,7 @@ export async function resolveEngine(requested = version) {
       } else {
         const zip = join(stage, 'godot.zip')
         const asset = win ? name : 'Godot_v4.8-stable_macos.' + arch
-        download(release + asset + '.zip', win ? official.zip : mac[process.arch], zip)
+        download(release + asset + '.zip', win ? official.zip : mac[process.arch], zip, onProgress)
         unpack(zip, stage)
       }
       if (!valid(candidate)) throw new Error('Godot candidate failed verification')

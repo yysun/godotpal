@@ -19,11 +19,11 @@ function snapshot(dir, prefix = '') {
   return files
 }
 
-export async function prepare({ project, version: requested = version }) {
+export async function prepare({ project, version: requested = version, onProgress }) {
   const dir = resolve(project)
   if (!existsSync(join(dir, 'project.godot'))) throw new Error('Missing project.godot in ' + dir)
   const files = snapshot(dir)
-  const engine = await resolveEngine(requested)
+  const engine = await resolveEngine(requested, onProgress)
   const app = createHash('sha256').update(dir).digest('hex')
   const cache = join(root(), 'GodotPal', 'imports', app, requested, platformKey())
   const key = createHash('sha256')
@@ -40,6 +40,7 @@ export async function prepare({ project, version: requested = version }) {
         mkdirSync(dirname(join(stage, path)), { recursive: true })
         writeFileSync(join(stage, path), data)
       }
+      onProgress?.('importing')
       const result = spawnSync(engine, ['--headless', '--path', stage, '--import'], {
         cwd: stage, encoding: 'utf8', windowsHide: true, timeout: 180000
       })

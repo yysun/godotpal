@@ -32,7 +32,16 @@ test('imports once, runs headless and isolates changed source', { skip: !process
   writeFileSync(join(project, 'main.tscn'), '[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://main.gd" id="1"]\n[node name="Main" type="Node"]\nscript = ExtResource("1")\n')
   const script = join(project, 'main.gd')
   writeFileSync(script, 'extends Node\nfunc _ready():\n    print(OS.get_cmdline_user_args()[0])\n    get_tree().quit()\n')
-  const first = await prepare({ project })
+  const events = []
+  const onProgress = phase => events.push(phase)
+  const first = await prepare({ project, onProgress })
+  assert.equal(events[0], 'checking')
+  if (events.includes('downloading') || process.env.GODOTPAL_EMPTY_CACHE) {
+    assert.deepEqual(events, ['checking', 'downloading', 'verifying', 'importing'])
+  }
+  events.length = 0
+  assert.deepEqual(await prepare({ project, onProgress }), first)
+  assert.deepEqual(events, ['checking'])
   const executable = process.platform === 'darwin'
     ? 'Godot.app/Contents/MacOS/Godot' : 'Godot_v4.8-stable_win64.exe'
   assert.equal(first.engine, join(root(), 'Pal', 'runtimes', 'godot', version, platformKey(), executable))
